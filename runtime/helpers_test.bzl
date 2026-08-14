@@ -9,6 +9,12 @@ tomato-bazel/rules_cloudformation#2.
 """
 
 load("@bazel_skylib//lib:unittest.bzl", "asserts", "unittest")
+
+# buildifier: disable=deprecated-function
+#
+# ⚠ `strip_empty` is imported ON PURPOSE. Pinning that it STILL drops `false` is the
+# point of `_strip_empty_still_drops_false` — without it, generated code that continues
+# to load the old helper could change meaning without anyone choosing that.
 load(":helpers.bzl", "parse_json_or_none", "strip_empty", "strip_unset")
 
 def _false_survives_strip_unset(ctx):

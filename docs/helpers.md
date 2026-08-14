@@ -67,7 +67,11 @@ documents what this function still does.
 
 | Name  | Description | Default Value |
 | :------------- | :------------- | :------------- |
-| <a id="strip_empty-d"></a>d |  <p align="center"> - </p>   |  none |
+| <a id="strip_empty-d"></a>d |  the property payload to filter.   |  none |
+
+**RETURNS**
+
+`d` without absent, zero or empty entries.
 
 **DEPRECATED**
 
@@ -108,11 +112,16 @@ that claim is wrong for anything routed through `parse_json_or_none`.
 Expressing an intentional empty string needs a sentinel default at codegen, which
 is a larger change than this.
 
+
 **PARAMETERS**
 
 
 | Name  | Description | Default Value |
 | :------------- | :------------- | :------------- |
-| <a id="strip_unset-d"></a>d |  <p align="center"> - </p>   |  none |
+| <a id="strip_unset-d"></a>d |  the property payload to filter.   |  none |
+
+**RETURNS**
+
+`d` without the entries the caller never set.
 
 

@@ -25,6 +25,12 @@ def strip_empty(d):
     `None` and `False` were distinguishable all along. It is retained because it
     documents what this function still does.
 
+    Args:
+      d: the property payload to filter.
+
+    Returns:
+      `d` without absent, zero or empty entries.
+
     Deprecated:
       Generated code now emits [`strip_unset`], which drops only values the caller
       never set. This is kept because previously generated `.bzl` loads it by name,
@@ -70,6 +76,12 @@ def strip_unset(d):
     `attr.string` and one set to the empty string are the same value at this layer.
     Expressing an intentional empty string needs a sentinel default at codegen, which
     is a larger change than this.
+
+    Args:
+      d: the property payload to filter.
+
+    Returns:
+      `d` without the entries the caller never set.
     """
     out = {}
     for k, v in d.items():
