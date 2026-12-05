@@ -62,12 +62,17 @@ fn invoke(plugin: &str, args: &[&str], stdin_bytes: &[u8]) -> std::io::Result<In
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    if let Some(mut stdin) = child.stdin.take() {
-        stdin.write_all(stdin_bytes)?;
-        // Drop stdin to send EOF — without this, plugins reading to
-        // EOF hang forever.
-    }
+    let input_result = child
+        .stdin
+        .take()
+        .map_or(Ok(()), |mut stdin| stdin.write_all(stdin_bytes));
     let out = child.wait_with_output()?;
+    if let Err(error) = input_result {
+        // A plugin can reject its arguments before reading stdin.
+        if error.kind() != std::io::ErrorKind::BrokenPipe || out.status.success() {
+            return Err(error);
+        }
+    }
     Ok(InvokeResult {
         stdout: out.stdout,
         stderr: out.stderr,
