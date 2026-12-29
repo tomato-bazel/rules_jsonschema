@@ -4,6 +4,12 @@ All notable changes to rules_jsonschema. The format is loosely
 [Keep a Changelog](https://keepachangelog.com/) — version headers
 mirror the published bazel-registry entries.
 
+## 0.4.0 — `false` is not unset
+
+- Generated code calls the new `strip_unset`, which drops only values that were not set. Before, a property set to `false`, `0`, `[]` or `{}` disappeared from the output.
+- Regenerating changes the output for such properties.
+- `strip_empty` stays for code generated earlier, and is deprecated.
+
 ## 0.3.0 — auto-kinds for schema_to_starlark
 
 - `schema_to_starlark`: synthesize `--kind` entries from a schema

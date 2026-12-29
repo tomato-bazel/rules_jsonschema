@@ -1,3 +1,4 @@
+<!-- Generated from //docs:README.md.tmpl. Edit that file, then: bazel run //docs:module_readme.write -->
 # rules_jsonschema
 
 Bazel rules that turn a JSON Schema document into typed code, with
@@ -106,22 +107,22 @@ for the authoritative spec.
   `parse_json_or_none`, called by `jsonschema_starlark_codegen`'s
   emitted rule impls.
 
-[`rules_docker_compose`](https://github.com/fastverk/rules_docker_compose)
+[`rules_docker_compose`](https://github.com/tomato-bazel/rules_docker_compose)
 is the production consumer.
 
 ## Install
 
-`.bazelrc`:
+Add the registry to `.bazelrc`. Bazel asks registries in order, so keep it first:
 
 ```
-common --registry=https://registry.fastverk.com/
+common --registry=https://registry.tbzl.dev/
 common --registry=https://bcr.bazel.build/
 ```
 
-`MODULE.bazel`:
+Then in `MODULE.bazel`:
 
-```python
-bazel_dep(name = "rules_jsonschema", version = "0.1.0")
+```starlark
+bazel_dep(name = "rules_jsonschema", version = "0.4.0")
 ```
 
 `rules_rust`, `rules_go`, a Rust toolchain (1.88+), `crates_universe`,
@@ -309,3 +310,14 @@ went through).
 ## License
 
 MIT.
+
+## API reference
+
+- [`providers.md`](docs/providers.md): `JsonschemaCodegenToolchainInfo`
+- [`toolchains.md`](docs/toolchains.md): `jsonschema_codegen_toolchain`
+- [`contract_test.md`](docs/contract_test.md): `jsonschema_plugin_contract_test`
+- [`helpers.md`](docs/helpers.md): `parse_json_or_none`, `strip_empty`, `strip_unset`
+- [`rust_defs.md`](docs/rust_defs.md): `jsonschema_rust_library`
+- [`starlark_defs.md`](docs/starlark_defs.md): `jsonschema_starlark_codegen`
+- [`go_defs.md`](docs/go_defs.md): `jsonschema_go_library`
+- [`write_source_files.md`](docs/write_source_files.md): `write_source_files`
