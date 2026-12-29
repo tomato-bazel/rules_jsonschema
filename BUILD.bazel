@@ -5,3 +5,5 @@ exports_files([
     "Cargo.toml",
     "Cargo.lock",
 ])
+
+exports_files(["README.md"])

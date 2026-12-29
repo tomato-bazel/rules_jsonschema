@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
 
 permissions:
   contents: read
@@ -73,6 +72,9 @@ env:
   BAZEL_REGISTRY: https://bcr.bazel.build
 
 jobs:
+  rules:
+    uses: tomato-bazel/setup-tbzl/.github/workflows/rules-ci.yml@v1
+
   roma:
     name: Roma
     if: >-
@@ -193,48 +195,14 @@ jobs:
             cat "$EVIDENCE_DIR/missing.txt"
             exit 1
           fi
-  test:
-    name: bazel test //...
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "macos-latest"]' || '["macos-latest"]') }}
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: bazel-contrib/setup-bazel@0.10.0
-        with:
-          bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-${{ matrix.os }}
-          repository-cache: true
-      - run: bazel test //... --test_output=errors
 
-  buildifier:
-    name: buildifier lint
+  gate:
+    name: rules gate
+    if: always()
+    needs: [rules, roma]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: install buildifier
-        run: |
-          curl -fsSL -o /usr/local/bin/buildifier \
-            https://github.com/bazelbuild/buildtools/releases/download/v7.3.1/buildifier-linux-amd64
-          chmod +x /usr/local/bin/buildifier
-      # ⛔ GENERATED FILES ARE EXCLUDED, and this is not laziness. `defs.bzl` and
-      # `cfn_types.bzl` are emitted by //cloudformation:update, and the generator
-      # does not produce buildifier-clean Starlark. Reformatting them would make
-      # //cloudformation:defs_up_to_date fail on the next run — the lint gate and
-      # the drift gate would demand opposite bytes, and the repo could never be
-      # green. Format the generator's output upstream if this ever matters.
-      - run: |
-          # buildifier has no exclude flag, so enumerate explicitly.
-          #
-          # ⚠ `canonical-repository` is OFF, and that is a property of this repo
-          # rather than a dodge: `@@cfn:ref:` and friends in stack.bzl are the
-          # INTRINSIC SENTINEL prefixes that stack_aggregator.py rewrites into CFN
-          # dicts. The comment there says `@@` was chosen precisely because it
-          # collides with nothing in AWS's string conventions. buildifier reads any
-          # `@@` as a Bazel canonical repository reference; renaming to satisfy it
-          # would change the wire format every shard and the aggregator agree on.
-          find . \( -name '*.bzl' -o -name 'BUILD.bazel' -o -name 'MODULE.bazel' \) \
-            | grep -vE 'examples/smoke/person_rules\.bzl$' \
-            | xargs buildifier --mode=check --lint=warn -warnings=-canonical-repository
+      - uses: tomato-bazel/setup-tbzl/gate@v1
+        with:
+          needs: ${{ toJSON(needs) }}
+          may-skip: roma
